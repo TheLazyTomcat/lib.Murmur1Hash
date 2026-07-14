@@ -12,9 +12,9 @@
     WARNING - implementation was not tested for correctness. It works, but
               whether it produces correct hashes I cannot guarantee.
 
-  Version 1.0 (2026-07-13)
+  Version 1.0.1 (2026-07-14)
 
-  Last change 2026-07-13
+  Last change 2026-07-14
 
   ©2026 František Milt
 
@@ -72,21 +72,21 @@ type
     Common types and constants
 ===============================================================================}
 {
-  Bytes in TMurmur1 are, in memory, always ordered from least significant byte
+  Bytes in TMurmur are, in memory, always ordered from least significant byte
   to most significant byte (little endian).
 
-  Type TMurmur1Sys has no such guarantee and its endianness is system-dependent.
+  Type TMurmurSys has no such guarantee and its endianness is system-dependent.
 }
 type
-  TMurmur1 = packed array[0..3] of UInt8;
-  PMurmur1 = ^TMurmur1;
+  TMurmur = packed array[0..3] of UInt8;
+  PMurmur = ^TMurmur;
 
-  TMurmur1Sys = UInt32;
-  PMurmur1Sys = ^TMurmur1Sys;
+  TMurmurSys = UInt32;
+  PMurmurSys = ^TMurmurSys;
 
 const
-  InitialMurmur1: TMurmur1 = ($00,$00,$00,$00);
-  ZeroMurmur1:    TMurmur1 = (0,0,0,0);
+  InitialMurmur: TMurmur = ($00,$00,$00,$00);
+  ZeroMurmur:    TMurmur = (0,0,0,0);
 
 {===============================================================================
 --------------------------------------------------------------------------------
@@ -99,39 +99,39 @@ const
 type
   TMurmur1Hash = class(TBufferHash)
   protected
-    fSeed:        TMurmur1Sys;
-    fMurmurValue: TMurmur1Sys;
-    Function GetSeed: TMurmur1; virtual;
-    procedure SetSeed(const Value: TMurmur1); virtual;
-    Function GeTMurmur1: TMurmur1; virtual;
+    fSeed:        TMurmurSys;
+    fMurmurValue: TMurmurSys;
+    Function GetSeed: TMurmur; virtual;
+    procedure SetSeed(const Value: TMurmur); virtual;
+    Function GetMurmur: TMurmur; virtual;
     procedure CalculateHash(Memory: Pointer; Count: TMemSize); override;
     procedure Initialize; override;
   public
-    class Function Murmur1ToSys(Hash: TMurmur1): TMurmur1Sys; virtual;
-    class Function Murmur1FromSys(Hash: TMurmur1Sys): TMurmur1; virtual;
-    class Function Murmur1ToLE(Hash: TMurmur1): TMurmur1; virtual;
-    class Function Murmur1ToBE(Hash: TMurmur1): TMurmur1; virtual;
-    class Function Murmur1FromLE(Hash: TMurmur1): TMurmur1; virtual;
-    class Function Murmur1FromBE(Hash: TMurmur1): TMurmur1; virtual;
+    class Function MurmurToSys(Hash: TMurmur): TMurmurSys; virtual;
+    class Function MurmurFromSys(Hash: TMurmurSys): TMurmur; virtual;
+    class Function MurmurToLE(Hash: TMurmur): TMurmur; virtual;
+    class Function MurmurToBE(Hash: TMurmur): TMurmur; virtual;
+    class Function MurmurFromLE(Hash: TMurmur): TMurmur; virtual;
+    class Function MurmurFromBE(Hash: TMurmur): TMurmur; virtual;
     class Function HashType: THashType; override;
     class Function HashSize: TMemSize; override;
     class Function HashName: String; override;
     class Function HashEndianness: THashEndianness; override;
     class Function HashFinalization: Boolean; override;
     constructor CreateAndInitFrom(Hash: THashBase); overload; override;
-    constructor CreateAndInitFrom(Hash: TMurmur1); overload; virtual;
+    constructor CreateAndInitFrom(Hash: TMurmur); overload; virtual;
     procedure Init; override;
     Function Compare(Hash: THashBase): Integer; override;
     Function Same(Hash: THashBase): Boolean; override;
     Function AsString: String; override;
     procedure FromString(const Str: String); override;
-    procedure FromStringDef(const Str: String; const Default: TMurmur1); reintroduce;
+    procedure FromStringDef(const Str: String; const Default: TMurmur); reintroduce;
     procedure SaveToStream(Stream: TStream; Endianness: THashEndianness = heDefault); override;
     procedure LoadFromStream(Stream: TStream; Endianness: THashEndianness = heDefault); override;
-    property Seed: TMurmur1 read GetSeed write SetSeed;
-    property SeedSys: TMurmur1Sys read fSeed write fSeed;
-    property Murmur1: TMurmur1 read GetMurmur1;
-    property Murmur1Sys: TMurmur1Sys read fMurmurValue;
+    property Seed: TMurmur read GetSeed write SetSeed;
+    property SeedSys: TMurmurSys read fSeed write fSeed;
+    property Murmur: TMurmur read GetMurmur;
+    property MurmurSys: TMurmurSys read fMurmurValue;
   end;
 
 {===============================================================================
@@ -143,36 +143,36 @@ type
     Procedural interface - declaration
 ===============================================================================}
 
-Function Murmur1ToStr(const Hash: TMurmur1): String;
-Function StrToMurmur1(const Str: String): TMurmur1;
-Function TryStrToMurmur1(const Str: String; out Hash: TMurmur1): Boolean;
-Function StrToMurmur1Def(const Str: String; const Default: TMurmur1): TMurmur1;
+Function MurmurToStr(const Hash: TMurmur): String;
+Function StrToMurmur(const Str: String): TMurmur;
+Function TryStrToMurmur(const Str: String; out Hash: TMurmur): Boolean;
+Function StrToMurmurDef(const Str: String; const Default: TMurmur): TMurmur;
 
-Function CompareMurmur1(const A,B: TMurmur1): Integer;
-Function SameMurmur1(const A,B: TMurmur1): Boolean;
+Function CompareMurmur(const A,B: TMurmur): Integer;
+Function SameMurmur(const A,B: TMurmur): Boolean;
 
 //------------------------------------------------------------------------------
 
-Function BufferMurmur1(const Seed: TMurmur1; const Buffer; Size: TMemSize): TMurmur1; overload;
-Function BufferMurmur1(const Buffer; Size: TMemSize): TMurmur1; overload;
+Function BufferMurmur1(const Seed: TMurmur; const Buffer; Size: TMemSize): TMurmur; overload;
+Function BufferMurmur1(const Buffer; Size: TMemSize): TMurmur; overload;
 
-Function AnsiStringMurmur1(const Str: AnsiString): TMurmur1;
-Function WideStringMurmur1(const Str: WideString): TMurmur1;
-Function StringMurmur1(const Str: String): TMurmur1;
+Function AnsiStringMurmur1(const Str: AnsiString): TMurmur;
+Function WideStringMurmur1(const Str: WideString): TMurmur;
+Function StringMurmur1(const Str: String): TMurmur;
 
-Function StreamMurmur1(Stream: TStream; Count: Int64 = -1): TMurmur1;
-Function FileMurmur1(const FileName: String): TMurmur1;
+Function StreamMurmur1(Stream: TStream; Count: Int64 = -1): TMurmur;
+Function FileMurmur1(const FileName: String): TMurmur;
 
 //------------------------------------------------------------------------------
 type
   TMurmur1Context = type Pointer;
 
-Function Murmur1_Init(const Seed: TMurmur1): TMurmur1Context; overload;
+Function Murmur1_Init(const Seed: TMurmur): TMurmur1Context; overload;
 Function Murmur1_Init: TMurmur1Context; overload;
 procedure Murmur1_Update(const Context: TMurmur1Context; const Buffer; Size: TMemSize);
-Function Murmur1_Final(var Context: TMurmur1Context; const Buffer; Size: TMemSize): TMurmur1; overload;
-Function Murmur1_Final(var Context: TMurmur1Context): TMurmur1; overload;
-Function Murmur1_Hash(const Buffer; Size: TMemSize): TMurmur1;
+Function Murmur1_Final(var Context: TMurmur1Context; const Buffer; Size: TMemSize): TMurmur; overload;
+Function Murmur1_Final(var Context: TMurmur1Context): TMurmur; overload;
+Function Murmur1_Hash(const Buffer; Size: TMemSize): TMurmur;
 
 implementation
 
@@ -194,22 +194,22 @@ uses
     Auxiliary functions
 ===============================================================================}
 
-Function SwapEndian(Hash: TMurmur1Sys): TMurmur1Sys; overload;
+Function SwapEndian(Hash: TMurmurSys): TMurmurSys; overload;
 begin
-Result := TMurmur1Sys(((Hash and $000000FF) shl 24) or ((Hash and $0000FF00) shl 8) or
+Result := TMurmurSys(((Hash and $000000FF) shl 24) or ((Hash and $0000FF00) shl 8) or
                      ((Hash and $00FF0000) shr 8) or ((Hash and $FF000000) shr 24));
 end;
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-Function SwapEndian(Hash: TMurmur1): TMurmur1; overload;
+Function SwapEndian(Hash: TMurmur): TMurmur; overload;
 begin
-Result := TMurmur1(SwapEndian(TMurmur1Sys(Hash)));
+Result := TMurmur(SwapEndian(TMurmurSys(Hash)));
 end;
 
 //==============================================================================
 
-Function Murmur1Compare(const A,B: TMurmur1Sys): Integer;
+Function MurmurCompare(const A,B: TMurmurSys): Integer;
 begin
 If A > B then
   Result := +1
@@ -221,30 +221,30 @@ end;
 
 //------------------------------------------------------------------------------
 
-Function Murmur1Same(const A,B: TMurmur1Sys): Boolean;
+Function MurmurSame(const A,B: TMurmurSys): Boolean;
 begin
 Result := A = B;
 end;
 
 //------------------------------------------------------------------------------
 
-Function Murmur1AsString(const Murmur: TMurmur1Sys): String;
+Function MurmurAsString(const Murmur: TMurmurSys): String;
 begin
 Result := IntToHex(Murmur,8);
 end;
 
 //------------------------------------------------------------------------------
 
-Function Murmur1FromString(const Str: String): TMurmur1Sys;
+Function MurmurFromString(const Str: String): TMurmurSys;
 begin
 If Length(Str) > 0 then
   begin
     If Str[1] = '$' then
-      Result := TMurmur1Sys(StrToInt(Str))
+      Result := TMurmurSys(StrToInt(Str))
     else
-      Result := TMurmur1Sys(StrToInt('$' + Str));
+      Result := TMurmurSys(StrToInt('$' + Str));
   end
-else Result := TMurmur1Hash.Murmur1ToSys(ZeroMurmur1);
+else Result := TMurmur1Hash.MurmurToSys(ZeroMurmur);
 end;
 
 {===============================================================================
@@ -253,12 +253,12 @@ end;
 {$IFDEF OverflowChecks}{$Q-}{$ENDIF}
 {$IFDEF RangeChecks}{$R-}{$ENDIF}
 
-Function Murmur1Process(const Seed: TMurmur1Sys; const Buffer; Size: TMemSize): TMurmur1Sys;
+Function Murmur1Process(const Seed: TMurmurSys; const Buffer; Size: TMemSize): TMurmurSys;
 const
   MulConst = UInt32($C6A4A793);
   RotConst = 16;
 var
-  Hash:         TMurmur1Sys;
+  Hash:         TMurmurSys;
   CurrentData:  PUInt32;
   ReadBuffer:   UInt32;
 begin
@@ -301,23 +301,23 @@ end;
     TMurmur1Hash - protected methods
 -------------------------------------------------------------------------------}
 
-Function TMurmur1Hash.GetSeed: TMurmur1;
+Function TMurmur1Hash.GetSeed: TMurmur;
 begin
-Result := Murmur1FromSys(fSeed);
+Result := MurmurFromSys(fSeed);
 end;
 
 //------------------------------------------------------------------------------
 
-procedure TMurmur1Hash.SetSeed(const Value: TMurmur1);
+procedure TMurmur1Hash.SetSeed(const Value: TMurmur);
 begin
-fSeed := Murmur1ToSys(Value);
+fSeed := MurmurToSys(Value);
 end;
 
 //------------------------------------------------------------------------------
 
-Function TMurmur1Hash.GeTMurmur1: TMurmur1;
+Function TMurmur1Hash.GetMurmur: TMurmur;
 begin
-Result := Murmur1FromSys(fMurmurValue);
+Result := MurmurFromSys(fMurmurValue);
 end;
 
 //------------------------------------------------------------------------------
@@ -332,50 +332,50 @@ end;
 procedure TMurmur1Hash.Initialize;
 begin
 inherited;
-fSeed := Murmur1ToSys(ZeroMurmur1);
-fMurmurValue := Murmur1ToSys(ZeroMurmur1);
+fSeed := MurmurToSys(ZeroMurmur);
+fMurmurValue := MurmurToSys(ZeroMurmur);
 end;
 
 {-------------------------------------------------------------------------------
     TMurmur1Hash - public methods
 -------------------------------------------------------------------------------}
 
-class Function TMurmur1Hash.Murmur1ToSys(Hash: TMurmur1): TMurmur1Sys;
+class Function TMurmur1Hash.MurmurToSys(Hash: TMurmur): TMurmurSys;
 begin
-Result := TMurmur1Sys({$IFDEF ENDIAN_BIG}SwapEndian{$ENDIF}(Hash));
+Result := TMurmurSys({$IFDEF ENDIAN_BIG}SwapEndian{$ENDIF}(Hash));
 end;
 
 //------------------------------------------------------------------------------
 
-class Function TMurmur1Hash.Murmur1FromSys(Hash: TMurmur1Sys): TMurmur1;
+class Function TMurmur1Hash.MurmurFromSys(Hash: TMurmurSys): TMurmur;
 begin
-Result := TMurmur1({$IFDEF ENDIAN_BIG}SwapEndian{$ENDIF}(Hash));
+Result := TMurmur({$IFDEF ENDIAN_BIG}SwapEndian{$ENDIF}(Hash));
 end;
 
 //------------------------------------------------------------------------------
 
-class Function TMurmur1Hash.Murmur1ToLE(Hash: TMurmur1): TMurmur1;
+class Function TMurmur1Hash.MurmurToLE(Hash: TMurmur): TMurmur;
 begin
 Result := Hash;
 end;
 
 //------------------------------------------------------------------------------
 
-class Function TMurmur1Hash.Murmur1ToBE(Hash: TMurmur1): TMurmur1;
+class Function TMurmur1Hash.MurmurToBE(Hash: TMurmur): TMurmur;
 begin
 Result := SwapEndian(Hash);
 end;
 
 //------------------------------------------------------------------------------
 
-class Function TMurmur1Hash.Murmur1FromLE(Hash: TMurmur1): TMurmur1;
+class Function TMurmur1Hash.MurmurFromLE(Hash: TMurmur): TMurmur;
 begin
 Result := Hash;
 end;
 
 //------------------------------------------------------------------------------
 
-class Function TMurmur1Hash.Murmur1FromBE(Hash: TMurmur1): TMurmur1;
+class Function TMurmur1Hash.MurmurFromBE(Hash: TMurmur): TMurmur;
 begin
 Result := SwapEndian(Hash);
 end;
@@ -391,7 +391,7 @@ end;
 
 class Function TMurmur1Hash.HashSize: TMemSize;
 begin
-Result := SizeOf(TMurmur1);
+Result := SizeOf(TMurmur);
 end;
 
 //------------------------------------------------------------------------------
@@ -421,17 +421,17 @@ constructor TMurmur1Hash.CreateAndInitFrom(Hash: THashBase);
 begin
 inherited CreateAndInitFrom(Hash);
 If Hash is TMurmur1Hash then
-  fMurmurValue := TMurmur1Hash(Hash).Murmur1Sys
+  fMurmurValue := TMurmur1Hash(Hash).MurmurSys
 else
   raise EMUR1IncompatibleClass.CreateFmt('TMurmur1Hash.CreateAndInitFrom: Incompatible class (%s).',[Hash.ClassName]);
 end;
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-constructor TMurmur1Hash.CreateAndInitFrom(Hash: TMurmur1);
+constructor TMurmur1Hash.CreateAndInitFrom(Hash: TMurmur);
 begin
 CreateAndInit;
-fMurmurValue := Murmur1ToSys(Hash);
+fMurmurValue := MurmurToSys(Hash);
 end;
 
 //------------------------------------------------------------------------------
@@ -439,7 +439,7 @@ end;
 procedure TMurmur1Hash.Init;
 begin
 inherited;
-fMurmurValue := Murmur1ToSys(InitialMurmur1);
+fMurmurValue := MurmurToSys(InitialMurmur);
 end;
 
 //------------------------------------------------------------------------------
@@ -447,7 +447,7 @@ end;
 Function TMurmur1Hash.Compare(Hash: THashBase): Integer;
 begin
 If Hash is TMurmur1Hash then
-  Result := Murmur1Compare(fMurmurValue,TMurmur1Hash(Hash).Murmur1Sys)
+  Result := MurmurCompare(fMurmurValue,TMurmur1Hash(Hash).MurmurSys)
 else
   raise EMUR1IncompatibleClass.CreateFmt('TMurmur1Hash.Compare: Incompatible class (%s).',[Hash.ClassName]);
 end;
@@ -457,7 +457,7 @@ end;
 Function TMurmur1Hash.Same(Hash: THashBase): Boolean;
 begin
 If Hash is TMurmur1Hash then
-  Result := Murmur1Same(fMurmurValue,TMurmur1Hash(Hash).Murmur1Sys)
+  Result := MurmurSame(fMurmurValue,TMurmur1Hash(Hash).MurmurSys)
 else
   raise EMUR1IncompatibleClass.CreateFmt('TMurmur1Hash.Same: Incompatible class (%s).',[Hash.ClassName]);
 end;
@@ -466,57 +466,57 @@ end;
 
 Function TMurmur1Hash.AsString: String;
 begin
-Result := Murmur1AsString(fMurmurValue);
+Result := MurmurAsString(fMurmurValue);
 end;
 
 //------------------------------------------------------------------------------
 
 procedure TMurmur1Hash.FromString(const Str: String);
 begin
-fMurmurValue := Murmur1FromString(Str);
+fMurmurValue := MurmurFromString(Str);
 end;
 
 //------------------------------------------------------------------------------
 
-procedure TMurmur1Hash.FromStringDef(const Str: String; const Default: TMurmur1);
+procedure TMurmur1Hash.FromStringDef(const Str: String; const Default: TMurmur);
 begin
 inherited FromStringDef(Str,Default);
 If not TryFromString(Str) then
-  fMurmurValue := Murmur1ToSys(Default);
+  fMurmurValue := MurmurToSys(Default);
 end;
 
 //------------------------------------------------------------------------------
 
 procedure TMurmur1Hash.SaveToStream(Stream: TStream; Endianness: THashEndianness = heDefault);
 var
-  Temp: TMurmur1;
+  Temp: TMurmur;
 begin
 case Endianness of
-  heSystem: Temp := {$IFDEF ENDIAN_BIG}Murmur1ToBE{$ELSE}Murmur1ToLE{$ENDIF}(Murmur1FromSys(fMurmurValue));
-  heLittle: Temp := Murmur1ToLE(Murmur1FromSys(fMurmurValue));
-  heBig:    Temp := Murmur1ToBE(Murmur1FromSys(fMurmurValue));
+  heSystem: Temp := {$IFDEF ENDIAN_BIG}MurmurToBE{$ELSE}MurmurToLE{$ENDIF}(MurmurFromSys(fMurmurValue));
+  heLittle: Temp := MurmurToLE(MurmurFromSys(fMurmurValue));
+  heBig:    Temp := MurmurToBE(MurmurFromSys(fMurmurValue));
 else
  {heDefault}
-  Temp := Murmur1FromSys(fMurmurValue);
+  Temp := MurmurFromSys(fMurmurValue);
 end;
-Stream.WriteBuffer(Temp,SizeOf(TMurmur1));
+Stream.WriteBuffer(Temp,SizeOf(TMurmur));
 end;
 
 //------------------------------------------------------------------------------
 
 procedure TMurmur1Hash.LoadFromStream(Stream: TStream; Endianness: THashEndianness = heDefault);
 var
-  Temp: TMurmur1;
+  Temp: TMurmur;
 begin
-Temp := ZeroMurmur1;
-Stream.ReadBuffer(Temp,SizeOf(TMurmur1));
+Temp := ZeroMurmur;
+Stream.ReadBuffer(Temp,SizeOf(TMurmur));
 case Endianness of
-  heSystem: fMurmurValue := Murmur1ToSys({$IFDEF ENDIAN_BIG}Murmur1FromBE{$ELSE}Murmur1FromLE{$ENDIF}(Temp));
-  heLittle: fMurmurValue := Murmur1ToSys(Murmur1FromLE(Temp));
-  heBig:    fMurmurValue := Murmur1ToSys(Murmur1FromBE(Temp));
+  heSystem: fMurmurValue := MurmurToSys({$IFDEF ENDIAN_BIG}MurmurFromBE{$ELSE}MurmurFromLE{$ENDIF}(Temp));
+  heLittle: fMurmurValue := MurmurToSys(MurmurFromLE(Temp));
+  heBig:    fMurmurValue := MurmurToSys(MurmurFromBE(Temp));
 else
  {heDefault}
-  fMurmurValue := Murmur1ToSys(Temp);
+  fMurmurValue := MurmurToSys(Temp);
 end;
 end;
 
@@ -533,24 +533,24 @@ end;
     Procedural interface - utility functions
 -------------------------------------------------------------------------------}
 
-Function Murmur1ToStr(const Hash: TMurmur1): String;
+Function MurmurToStr(const Hash: TMurmur): String;
 begin
-Result := Murmur1AsString(TMurmur1Hash.Murmur1ToSys(Hash));
+Result := MurmurAsString(TMurmur1Hash.MurmurToSys(Hash));
 end;
 
 //------------------------------------------------------------------------------
 
-Function StrToMurmur1(const Str: String): TMurmur1;
+Function StrToMurmur(const Str: String): TMurmur;
 begin
-Result := TMurmur1Hash.Murmur1FromSys(Murmur1FromString(Str));
+Result := TMurmur1Hash.MurmurFromSys(MurmurFromString(Str));
 end;
 
 //------------------------------------------------------------------------------
 
-Function TryStrToMurmur1(const Str: String; out Hash: TMurmur1): Boolean;
+Function TryStrToMurmur(const Str: String; out Hash: TMurmur): Boolean;
 begin
 try
-  Hash := TMurmur1Hash.Murmur1FromSys(Murmur1FromString(Str));
+  Hash := TMurmur1Hash.MurmurFromSys(MurmurFromString(Str));
   Result := True;
 except
   Result := False;
@@ -559,73 +559,73 @@ end;
 
 //------------------------------------------------------------------------------
 
-Function StrToMurmur1Def(const Str: String; const Default: TMurmur1): TMurmur1;
+Function StrToMurmurDef(const Str: String; const Default: TMurmur): TMurmur;
 begin
-If not TryStrToMurmur1(Str,Result) then
+If not TryStrToMurmur(Str,Result) then
   Result := Default;
 end;
 
 //------------------------------------------------------------------------------
 
-Function CompareMurmur1(const A,B: TMurmur1): Integer;
+Function CompareMurmur(const A,B: TMurmur): Integer;
 begin
-Result := Murmur1Compare(TMurmur1Hash.Murmur1ToSys(A),TMurmur1Hash.Murmur1ToSys(B));
+Result := MurmurCompare(TMurmur1Hash.MurmurToSys(A),TMurmur1Hash.MurmurToSys(B));
 end;
 
 //------------------------------------------------------------------------------
 
-Function SameMurmur1(const A,B: TMurmur1): Boolean;
+Function SameMurmur(const A,B: TMurmur): Boolean;
 begin
-Result := Murmur1Same(TMurmur1Hash.Murmur1ToSys(A),TMurmur1Hash.Murmur1ToSys(B));
+Result := MurmurSame(TMurmur1Hash.MurmurToSys(A),TMurmur1Hash.MurmurToSys(B));
 end;
 
 {-------------------------------------------------------------------------------
     Procedural interface - processing functions
 -------------------------------------------------------------------------------}
 
-Function BufferMurmur1(const Seed: TMurmur1; const Buffer; Size: TMemSize): TMurmur1;
+Function BufferMurmur1(const Seed: TMurmur; const Buffer; Size: TMemSize): TMurmur;
 begin
-Result := TMurmur1Hash.Murmur1FromSys(Murmur1Process(TMurmur1Hash.Murmur1ToSys(Seed),Buffer,Size));
+Result := TMurmur1Hash.MurmurFromSys(Murmur1Process(TMurmur1Hash.MurmurToSys(Seed),Buffer,Size));
 end;
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-Function BufferMurmur1(const Buffer; Size: TMemSize): TMurmur1;
+Function BufferMurmur1(const Buffer; Size: TMemSize): TMurmur;
 begin
-Result := TMurmur1Hash.Murmur1FromSys(Murmur1Process(TMurmur1Hash.Murmur1ToSys(InitialMurmur1),Buffer,Size));
+Result := TMurmur1Hash.MurmurFromSys(Murmur1Process(TMurmur1Hash.MurmurToSys(InitialMurmur),Buffer,Size));
 end;
 
 //------------------------------------------------------------------------------
 
-Function AnsiStringMurmur1(const Str: AnsiString): TMurmur1;
+Function AnsiStringMurmur1(const Str: AnsiString): TMurmur;
 begin
 Result := BufferMurmur1(PAnsiChar(Str)^,Length(Str) * SizeOf(AnsiChar));
 end;
 
 //------------------------------------------------------------------------------
 
-Function WideStringMurmur1(const Str: WideString): TMurmur1;
+Function WideStringMurmur1(const Str: WideString): TMurmur;
 begin
 Result := BufferMurmur1(PWideChar(Str)^,Length(Str) * SizeOf(WideChar));
 end;
 
 //------------------------------------------------------------------------------
 
-Function StringMurmur1(const Str: String): TMurmur1;
+Function StringMurmur1(const Str: String): TMurmur;
 begin
 Result := BufferMurmur1(PChar(Str)^,Length(Str) * SizeOf(Char));
 end;
 
 //------------------------------------------------------------------------------
 
-Function StreamMurmur1(Stream: TStream; Count: Int64 = -1): TMurmur1;
+Function StreamMurmur1(Stream: TStream; Count: Int64 = -1): TMurmur;
 var
   Hasher: TMurmur1Hash;
 begin
 Hasher := TMurmur1Hash.Create;
 try
   Hasher.HashStream(Stream,Count);
-  Result := Hasher.Murmur1;
+  Result := Hasher.Murmur;
 finally
   Hasher.Free;
 end;
@@ -633,14 +633,14 @@ end;
 
 //------------------------------------------------------------------------------
 
-Function FileMurmur1(const FileName: String): TMurmur1;
+Function FileMurmur1(const FileName: String): TMurmur;
 var
   Hasher: TMurmur1Hash;
 begin
 Hasher := TMurmur1Hash.Create;
 try
   Hasher.HashFile(FileName);
-  Result := Hasher.Murmur1;
+  Result := Hasher.Murmur;
 finally
   Hasher.Free;
 end;
@@ -650,7 +650,7 @@ end;
     Procedural interface - context functions
 -------------------------------------------------------------------------------}
 
-Function Murmur1_Init(const Seed: TMurmur1): TMurmur1Context;
+Function Murmur1_Init(const Seed: TMurmur): TMurmur1Context;
 begin
 Result := TMurmur1Context(TMurmur1Hash.Create);
 TMurmur1Hash(Result).Seed := Seed;
@@ -673,7 +673,7 @@ end;
 
 //------------------------------------------------------------------------------
 
-Function Murmur1_Final(var Context: TMurmur1Context; const Buffer; Size: TMemSize): TMurmur1;
+Function Murmur1_Final(var Context: TMurmur1Context; const Buffer; Size: TMemSize): TMurmur;
 begin
 Murmur1_Update(Context,Buffer,Size);
 Result := Murmur1_Final(Context);
@@ -681,16 +681,16 @@ end;
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-Function Murmur1_Final(var Context: TMurmur1Context): TMurmur1;
+Function Murmur1_Final(var Context: TMurmur1Context): TMurmur;
 begin
 TMurmur1Hash(Context).Final;
-Result := TMurmur1Hash(Context).Murmur1;
+Result := TMurmur1Hash(Context).Murmur;
 FreeAndNil(TMurmur1Hash(Context));
 end;
 
 //------------------------------------------------------------------------------
 
-Function Murmur1_Hash(const Buffer; Size: TMemSize): TMurmur1;
+Function Murmur1_Hash(const Buffer; Size: TMemSize): TMurmur;
 begin
 Result := BufferMurmur1(Buffer,Size);
 end;
